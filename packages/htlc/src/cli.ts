@@ -3,7 +3,7 @@
  * btq-htlc — local, non-custodial signer for BTQ Swap.
  *
  * BTQ Core wallets cannot sign HTLC claim/refund leaves, so this tool holds your
- * swap key (ML-DSA-44) and your swap secrets on your machine and produces
+ * swap key (ML-DSA-87) and your swap secrets on your machine and produces
  * ready-to-broadcast transactions. It never sends a secret anywhere except
  * inside a claim transaction you broadcast yourself.
  */
@@ -309,7 +309,13 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     case 'link': {
       const challenge = sub ?? need(args, 'challenge');
       const signer = loadSigner(home);
-      out({ pubkey: toBase64(signer.publicKey), signature: toBase64(signer.sign(linkChallengeMessage(challenge))) });
+      const signature = toBase64(signer.sign(linkChallengeMessage(challenge)));
+      out({
+        pubkey: toBase64(signer.publicKey),
+        signature,
+        signaturePart1: signature.slice(0, 3200),
+        signaturePart2: signature.slice(3200),
+      });
       return;
     }
     case 'secret': {

@@ -72,7 +72,7 @@ async function main() {
     id: crypto.randomUUID(),
     discordId: `stress:${String(i).padStart(4, '0')}`,
     eth: '0x' + hex(i, 20),
-    pubkey: hex(30000 + i, 1312),
+    pubkey: hex(30000 + i, 2592),
     btq: '',
     side: i < half ? 'sell' : 'buy',
     price: (i < half ? 2.501 + (i % 12) * 0.004 : 2.44 - (i % 12) * 0.015).toFixed(6),

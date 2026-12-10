@@ -3,9 +3,10 @@ import { Wallet } from 'ethers';
 import { Keypair } from '@solana/web3.js';
 import nacl from 'tweetnacl';
 import { beginBtq, beginEvm, beginSol, completeBtq, completeEvm, completeSol, userFromToken } from '../src/domain/desk';
-import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js';
+import { ml_dsa44, ml_dsa87 } from '@noble/post-quantum/ml-dsa.js';
+import { linkChallengeMessage, toBase64 } from '@btq-swap/htlc';
 import { walletAddressForPubkey, walletProofPayload, type WalletProof } from '../src/domain/desk-proof';
-import { startEvmLink } from '../src/domain/identity';
+import { finishBtqLink, startBtqLink, startEvmLink } from '../src/domain/identity';
 import { db } from '../src/lib/db';
 import { databaseEnabled, testDatabase, testUser } from './database';
 
@@ -117,11 +118,11 @@ describe.skipIf(!databaseEnabled)('desk authentication and account linking (#12,
     const user = await testUser();
     const first = await beginBtq(user);
     const next = await beginBtq(user);
-    const key = ml_dsa44.keygen();
+    const key = ml_dsa87.keygen();
     const proof: WalletProof = { scheme: 'btq-wallet-message', version: 1, origin: 'http://localhost:5173',
       network: 'regtest', address: walletAddressForPubkey(key.publicKey, 'regtest'), message: first.challenge,
       publicKey: Buffer.from(key.publicKey).toString('hex'), signature: '' };
-    proof.signature = Buffer.from(ml_dsa44.sign(walletProofPayload(proof), key.secretKey)).toString('hex');
+    proof.signature = Buffer.from(ml_dsa87.sign(walletProofPayload(proof), key.secretKey)).toString('hex');
     await expect(completeBtq(user, { ...proof, signature: '00' }, proof.origin, first.challengeId)).rejects.toThrow();
     const results = await Promise.allSettled([1, 2].map(() => completeBtq(user, proof, proof.origin, first.challengeId)));
     expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1);
@@ -153,5 +154,40 @@ describe.skipIf(!databaseEnabled)('desk authentication and account linking (#12,
     const link = await beginSol(next.publicKey.toBase58(), true, user);
     await completeSol(next.publicKey.toBase58(), solSignature(next, link.message), user, link.challengeId);
     await expect(completeSol(address, solSignature(old, stale.message), null, stale.challengeId)).rejects.toThrow(/replaced/);
+  });
+
+  it('links a Dilithium5 key via finishBtqLink, rejects Dilithium2 keys, and enforces uniqueness on users_btq_key', async () => {
+    const user1 = await testUser();
+    const user2 = await testUser();
+    const d2 = ml_dsa44.keygen();
+    const chD2 = await startBtqLink(user1);
+    await expect(finishBtqLink(user1, {
+      challengeId: chD2.challengeId,
+      pubkey: toBase64(d2.publicKey),
+      signature: toBase64(ml_dsa44.sign(linkChallengeMessage(chD2.challenge), d2.secretKey, { extraEntropy: false })),
+      btqAddress: walletAddressForPubkey(d2.publicKey, 'regtest'),
+    })).rejects.toThrow(/2592-byte Dilithium5/);
+
+    const d5 = ml_dsa87.keygen();
+    const addr = walletAddressForPubkey(d5.publicKey, 'regtest');
+    const ch1 = await startBtqLink(user1);
+    const linked = await finishBtqLink(user1, {
+      challengeId: ch1.challengeId,
+      pubkey: toBase64(d5.publicKey),
+      signature: toBase64(ml_dsa87.sign(linkChallengeMessage(ch1.challenge), d5.secretKey, { extraEntropy: false })),
+      btqAddress: addr,
+    });
+    expect(linked.dilithium_pubkey).toBe(Buffer.from(d5.publicKey).toString('hex'));
+
+    const ch2 = await startBtqLink(user2);
+    await expect(finishBtqLink(user2, {
+      challengeId: ch2.challengeId,
+      pubkey: toBase64(d5.publicKey),
+      signature: toBase64(ml_dsa87.sign(linkChallengeMessage(ch2.challenge), d5.secretKey, { extraEntropy: false })),
+      btqAddress: addr,
+    })).rejects.toThrow(/already linked/);
+
+    // Direct DB duplicate also rejected by users_btq_key digest unique index
+    await expect(db().query('UPDATE users SET dilithium_pubkey = $2 WHERE id = $1', [user2.id, linked.dilithium_pubkey])).rejects.toThrow(/users_btq_key/);
   });
 });

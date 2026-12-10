@@ -124,7 +124,7 @@ export async function linkBtq(_i: BotInteraction, ctx: Ctx, r: Responder): Promi
       description:
         'BTQ Core wallets cannot sign HTLC leaves, so swaps use a dedicated key kept by `btq-htlc` on your machine.\n' +
         code([`curl -fsSLO ${cliUrl()}`, 'node btq-htlc.mjs keygen', `node btq-htlc.mjs link ${challenge}`]) +
-        '\nThen press **Submit key** and paste the `pubkey` and `signature`, plus the BTQ address where you want to receive coins.',
+        '\nThen press **Submit key** and paste `pubkey`, `signaturePart1`, and `signaturePart2`, plus the BTQ address where you want to receive coins.',
     }],
     components: [row(button('Submit key', id('btq-key', ctx, challengeId)))],
   });
@@ -133,18 +133,25 @@ export async function linkBtq(_i: BotInteraction, ctx: Ctx, r: Responder): Promi
 export async function btqKeyButton(_i: BotInteraction, ctx: Ctx, r: Responder, args: string[] = []): Promise<void> {
   await r.modal(
     modal(id('btq-keysubmit', ctx, args[0]), 'BTQ swap key', [
-      textInput('pubkey', 'pubkey (base64)', { style: 2, min_length: 1700, max_length: 4000 }),
-      textInput('signature', 'signature (base64)', { style: 2, min_length: 3000, max_length: 4000 }),
+      textInput('pubkey', 'pubkey (base64)', { style: 2, min_length: 3400, max_length: 4000 }),
+      textInput('signature', 'signaturePart1 (base64)', { style: 2, min_length: 2172, max_length: 4000 }),
+      textInput('signature2', 'signaturePart2 (base64)', { style: 2, min_length: 2172, max_length: 4000 }),
       textInput('address', `BTQ receive address (${config().BTQ_NETWORK})`, { min_length: 20, max_length: 120 }),
     ]),
   );
 }
 
 export async function btqKeySubmitted(i: BotInteraction, ctx: Ctx, r: Responder, args: string[] = []): Promise<void> {
+  let sig2 = '';
+  try {
+    sig2 = i.fields!.getTextInputValue('signature2');
+  } catch {
+    /* allow non-Discord callers submitting an unsplit signature */
+  }
   const u = await finishBtqLink(requireUser(ctx), {
     challengeId: args[0] ?? '',
     pubkey: i.fields!.getTextInputValue('pubkey'),
-    signature: i.fields!.getTextInputValue('signature'),
+    signature: i.fields!.getTextInputValue('signature').trim() + sig2.trim(),
     btqAddress: i.fields!.getTextInputValue('address'),
   });
   await r.reply({ embeds: [{ title: '✅ BTQ swap key linked', description: `Receive address \`${u.btq_address}\`\nYou can trade now: \`/swap book\`.`, color: COLOR.ok }] });

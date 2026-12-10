@@ -4,6 +4,7 @@
  */
 import { ActionRowBuilder, ButtonBuilder, EmbedBuilder, ModalBuilder, TextInputBuilder } from 'discord.js';
 import { describe, expect, it, vi, beforeAll } from 'vitest';
+import { linkChallengeMessage, signerFromSeed, toBase64 } from '@btq-swap/htlc';
 
 beforeAll(() => {
   Object.assign(process.env, {
@@ -130,5 +131,37 @@ describe('Discord payload limits', () => {
   it('every custom_id stays within 100 characters', () => {
     expect(`swap:hintsubmit:${'9'.repeat(19)}:${'9'.repeat(12)}`.length).toBeLessThanOrEqual(100);
     expect(`swap:tos:${'9'.repeat(19)}:${'9'.repeat(10)}`.length).toBeLessThanOrEqual(100);
+  });
+
+  it('btq-key modal accepts a real Dilithium5 pubkey and split base64 signature within Discord 4000-char field limits', async () => {
+    const { out, r } = capture();
+    const challengeId = '11c54482-4cad-405d-b89c-0d553f79d002';
+    await h.btqKeyButton(i, ctx, r, [challengeId]);
+    const m = out.modals[0]!;
+    validate(out);
+    const signer = signerFromSeed(new Uint8Array(32).fill(9));
+    const pubkey = toBase64(signer.publicKey);
+    const sig = toBase64(signer.sign(linkChallengeMessage('btq-swap:test:1')));
+    const values: Record<string, string> = {
+      pubkey,
+      signature: sig.slice(0, 3200),
+      signature2: sig.slice(3200),
+      address: 'qcrt1qqzy9e9njkp0pw82ym7j8rnsq47wdye783wuarc',
+    };
+    for (const row of m.components) {
+      const t = row.components[0];
+      const v = values[t.custom_id]!;
+      expect(v.length).toBeGreaterThanOrEqual(t.min_length ?? 0);
+      expect(v.length).toBeLessThanOrEqual(t.max_length ?? 4000);
+      expect(v.length).toBeLessThanOrEqual(4000);
+    }
+    const submitInteraction = { ...i, fields: { getTextInputValue: (k: string) => values[k]! } } as never;
+    await h.btqKeySubmitted(submitInteraction, ctx, r, [challengeId]);
+    expect(finishBtqLink).toHaveBeenCalledWith(ctx.actor.user, {
+      challengeId,
+      pubkey,
+      signature: sig,
+      btqAddress: values.address,
+    });
   });
 });

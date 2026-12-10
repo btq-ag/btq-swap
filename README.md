@@ -1,6 +1,6 @@
 # BTQ Swap — BTQ ⇄ USDT atomic swaps over Discord
 
-Peer-to-peer hash time-locked swaps between **BTQ** (Dilithium / ML-DSA-44 keys in P2MR scripts) and an
+Peer-to-peer hash time-locked swaps between **BTQ** (Dilithium / ML-DSA-87 keys in P2MR scripts) and an
 **ERC-20 stablecoin** on an EVM chain. Users trade entirely from Discord (`/swap`), keep their own keys
 and secrets, and every swap either completes on both chains or refunds on both chains. The operator
 runs an automated market maker against the same order book. A live monitor shows every swap's state.
@@ -19,7 +19,7 @@ BTQ Core wallets cannot sign HTLC leaves, so users sign claims/refunds with the 
 ## Repository
 
 ```
-packages/htlc       P2MR HTLC toolkit (scripts, addresses, BTQ sighash, ML-DSA-44, claim/refund, preimage extraction) + btq-htlc CLI
+packages/htlc       P2MR HTLC toolkit (scripts, addresses, BTQ sighash, ML-DSA-87, claim/refund, preimage extraction) + btq-htlc CLI
 packages/backend    domain (identity, book, settlement), chain watchers, platform MM agent, API, Discord bot, simulator, devnet tools
 packages/frontend   settlement monitor (/) and operator console (/admin)
 packages/contracts  HtlcERC20 / HtlcNative + tests
@@ -30,7 +30,7 @@ docs/               design specs, gap analysis, completion plan, runbooks
 ## Run the whole devnet locally
 
 ```bash
-deploy/btqd/fetch-binaries.sh                       # BTQ Core v0.5.0-testnet binaries (sha256 verified)
+deploy/btqd/fetch-binaries.sh                       # BTQ Core v0.6.0-testnet binaries (sha256 verified)
 deploy/make-env.sh http://localhost:5173            # fresh secrets → deploy/.env (add DISCORD_* to enable the bot)
 docker build -t btq-swap-btqd deploy/btqd
 docker build -t btq-swap-backend -f packages/backend/Dockerfile .

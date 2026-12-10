@@ -115,13 +115,13 @@ describe('claim / refund construction', () => {
     const tx = parseTx(claim.hex);
     const w = tx.inputs[0]!.witness;
     expect(w).toHaveLength(4);
-    expect(w[0]!.length).toBe(2421);
+    expect(w[0]!.length).toBe(4628);
     expect(bytesToHex(w[1]!)).toBe(secret.preimageHex);
     expect(tx.locktime).toBe(0);
     expect(tx.inputs[0]!.sequence).toBe(0xffffffff);
-    // btqd reported vsize 323 for this exact shape on regtest.
-    expect(claim.vsize).toBeGreaterThan(315);
-    expect(claim.vsize).toBeLessThan(335);
+    // Dilithium5 claim witness gives vsize 541 for this shape (1-in P2MR, 1-out P2WPKH, WITNESS_SCALE_FACTOR=16).
+    expect(claim.vsize).toBeGreaterThan(535);
+    expect(claim.vsize).toBeLessThan(550);
     expect(claim.outputSats + claim.feeSats).toBe(outpoint.valueSats);
   });
 
@@ -158,7 +158,8 @@ describe('keys and amounts', () => {
   it('signs and verifies link challenges deterministically', () => {
     const msg = linkChallengeMessage('abc123');
     const sig = buyer.sign(msg);
-    expect(sig).toHaveLength(2420);
+    expect(buyer.publicKey).toHaveLength(2592);
+    expect(sig).toHaveLength(4627);
     expect(bytesToHex(buyer.sign(msg))).toBe(bytesToHex(sig));
     expect(verifySignature(buyer.publicKey, msg, sig)).toBe(true);
     expect(verifySignature(seller.publicKey, msg, sig)).toBe(false);

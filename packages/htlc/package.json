@@ -2,7 +2,7 @@
   "name": "@btq-swap/htlc",
   "version": "0.1.0",
   "private": true,
-  "description": "BTQ P2MR HTLC toolkit: Dilithium (ML-DSA-44) HTLC scripts, addresses, sighash, claim/refund signing, preimage extraction",
+  "description": "BTQ P2MR HTLC toolkit: Dilithium (ML-DSA-87) HTLC scripts, addresses, sighash, claim/refund signing, preimage extraction",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

@@ -135,10 +135,12 @@ export async function onboard(sx: SimContext, p: Persona, fund: { usdtUnits: big
   const challenge = /btq-htlc\.mjs link (\S+)/.exec(embedText(btqReply))?.[1];
   if (!challenge) throw new Error('challenge not found');
   const m3 = expectOk(await d.click(p, findButton(btqReply, (l) => l === 'Submit key'), 'Submit key'), 'submit key');
+  const btqSig = toBase64(p.htlc.sign(linkChallengeMessage(challenge)));
   expectOk(
     await d.submit(p, m3.modal!.custom_id, {
       pubkey: toBase64(p.htlc.publicKey),
-      signature: toBase64(p.htlc.sign(linkChallengeMessage(challenge))),
+      signature: btqSig.slice(0, 3200),
+      signature2: btqSig.slice(3200),
       address: p.btqAddress!,
     }, 'BTQ key'),
     'btq key',

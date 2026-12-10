@@ -55,7 +55,7 @@ describe.skipIf(!LIVE)('live regtest HTLC consensus', () => {
       refundPubkey: signerFromSeed(newSeed()).publicKey,
       refundLocktime: (await rpc.call<number>('getblockcount')) + 10,
     });
-    const node = await wallet.call<{ address: string }>('getnewp2mraddress', [htlcTreeJson(h), 'live-test']);
+    const node = await wallet.call<{ address: string }>('getnewp2mraddress', [htlcTreeJson(h), 'live-test', true]);
     expect(node.address).toBe(h.address);
   });
 

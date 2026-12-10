@@ -69,10 +69,10 @@ async function main(): Promise<void> {
   expectOk(await d.submit(p, m2.modal!.custom_id, { signature: await new Wallet(p.evmKey).signMessage(message) }, 'signature'), 'evm sig');
   const r2 = expectOk(await d.slash(p, 'swap', 'link-btq'), 'link-btq');
   const challenge = /btq-htlc\.mjs link (\S+)/.exec(embedText(r2))![1]!;
-  const link = cli(home, ['link', challenge]) as { pubkey: string; signature: string };
+  const link = cli(home, ['link', challenge]) as { pubkey: string; signature: string; signaturePart1: string; signaturePart2: string };
   if (link.pubkey !== key.pubkey) throw new Error('CLI link pubkey differs from key.json');
   const m3 = expectOk(await d.click(p, findButton(r2, (l) => l === 'Submit key'), 'Submit key'), 'key btn');
-  expectOk(await d.submit(p, m3.modal!.custom_id, { pubkey: link.pubkey, signature: link.signature, address: p.btqAddress! }, 'BTQ key'), 'btq key');
+  expectOk(await d.submit(p, m3.modal!.custom_id, { pubkey: link.pubkey, signature: link.signaturePart1, signature2: link.signaturePart2, address: p.btqAddress! }, 'BTQ key'), 'btq key');
 
   // 3. BUY from the MM: CLI secret + CLI EVM lock (through the public RPC proxy) + CLI claim (API broadcast)
   const form = expectOk(await d.slash(p, 'swap', 'buy'), 'buy');

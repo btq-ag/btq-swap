@@ -11,7 +11,7 @@ import { hashPreimage, type DilithiumSigner } from './keys.js';
 import {
   buildClaimLeaf,
   buildRefundLeaf,
-  DILITHIUM2_SIG_SIZE,
+  DILITHIUM5_SIG_SIZE,
   LEAF_VERSION_TAPSCRIPT,
   parseClaimLeaf,
   PREIMAGE_SIZE,
@@ -127,7 +127,7 @@ export interface SignedSpend {
 }
 
 function placeholderWitness(kind: 'claim' | 'refund', h: HtlcDescriptor): Uint8Array[] {
-  const sig = new Uint8Array(DILITHIUM2_SIG_SIZE + 1);
+  const sig = new Uint8Array(DILITHIUM5_SIG_SIZE + 1);
   return kind === 'claim'
     ? [sig, new Uint8Array(PREIMAGE_SIZE), h.claimLeaf, h.claimControlBlock]
     : [sig, h.refundLeaf, h.refundControlBlock];

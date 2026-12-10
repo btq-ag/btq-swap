@@ -73,7 +73,7 @@ async function main() {
       id: crypto.randomUUID(),
       discordId,
       eth: '0x' + hex(i, 20),
-      pubkey: hex(10000 + i, 1312),
+      pubkey: hex(10000 + i, 2592),
       btq: 'qcrt1crowd' + hex(i, 16),
       side: i < half ? 'sell' : 'buy',
       quote: i < half ? asks[i] : bids[i - half],
@@ -85,7 +85,7 @@ async function main() {
       id: crypto.randomUUID(),
       discordId: `crowd:taker:${i}`,
       eth: '0x' + hex(n, 20),
-      pubkey: hex(20000 + i, 1312),
+      pubkey: hex(20000 + i, 2592),
       btq: 'qcrt1taker' + hex(n, 16),
     };
   });
