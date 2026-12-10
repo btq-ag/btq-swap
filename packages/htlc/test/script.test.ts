@@ -12,8 +12,8 @@ import {
 } from '../src/index.js';
 
 const H = hexToBytes('11'.repeat(32));
-const PK_A = new Uint8Array(1312).fill(0xaa);
-const PK_B = new Uint8Array(1312).fill(0xbb);
+const PK_A = new Uint8Array(2592).fill(0xaa);
+const PK_B = new Uint8Array(2592).fill(0xbb);
 
 describe('script numbers', () => {
   it.each([
@@ -41,7 +41,7 @@ describe('script numbers', () => {
   it('pushData picks the smallest opcode', () => {
     expect(bytesToHex(pushData(new Uint8Array(75)))).toMatch(/^4b/);
     expect(bytesToHex(pushData(new Uint8Array(76)))).toMatch(/^4c4c/);
-    expect(bytesToHex(pushData(new Uint8Array(1312)))).toMatch(/^4d2005/);
+    expect(bytesToHex(pushData(new Uint8Array(2592)))).toMatch(/^4d200a/);
   });
 });
 
@@ -49,9 +49,9 @@ describe('HTLC leaves', () => {
   it('claim leaf pins a 32 byte preimage and commits to the hash and key', () => {
     const leaf = buildClaimLeaf(H, PK_A);
     const hex = bytesToHex(leaf);
-    expect(hex.startsWith('82' + '0120' + '88' + 'a8' + '20' + '11'.repeat(32) + '88' + '4d2005')).toBe(true);
+    expect(hex.startsWith('82' + '0120' + '88' + 'a8' + '20' + '11'.repeat(32) + '88' + '4d200a')).toBe(true);
     expect(hex.endsWith('bb')).toBe(true);
-    expect(leaf.length).toBe(1 + 2 + 2 + 33 + 1 + 3 + 1312 + 1);
+    expect(leaf.length).toBe(1 + 2 + 2 + 33 + 1 + 3 + 2592 + 1);
   });
 
   it('refund leaf encodes the CLTV height minimally', () => {
@@ -62,7 +62,8 @@ describe('HTLC leaves', () => {
 
   it('rejects malformed parameters', () => {
     expect(() => buildClaimLeaf(new Uint8Array(31), PK_A)).toThrow(/32 bytes/);
-    expect(() => buildClaimLeaf(H, new Uint8Array(1311))).toThrow(/1312/);
+    expect(() => buildClaimLeaf(H, new Uint8Array(2591))).toThrow(/2592/);
+    expect(() => buildClaimLeaf(H, new Uint8Array(1312))).toThrow(/2592/);
     expect(() => buildRefundLeaf(0, PK_B)).toThrow(/block height/);
     expect(() => buildRefundLeaf(500_000_000, PK_B)).toThrow(/block height/);
   });

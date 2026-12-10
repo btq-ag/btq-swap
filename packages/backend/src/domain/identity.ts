@@ -1,7 +1,7 @@
 import { getAddress, verifyMessage } from 'ethers';
 import {
-  DILITHIUM2_PUBKEY_SIZE,
-  DILITHIUM2_SIG_SIZE,
+  DILITHIUM5_PUBKEY_SIZE,
+  DILITHIUM5_SIG_SIZE,
   bytesToHex,
   decodeBlob,
   decodeSegwitAddress,
@@ -170,8 +170,8 @@ export async function finishBtqLink(user: UserRow, input: { challengeId: string;
   } catch {
     throw new DomainError('VALIDATION', 'Public key and signature must be base64 (as printed by `btq-htlc link`).');
   }
-  if (pubkey.length !== DILITHIUM2_PUBKEY_SIZE) throw new DomainError('VALIDATION', `Swap key must be a ${DILITHIUM2_PUBKEY_SIZE}-byte Dilithium2 public key.`);
-  if (sig.length !== DILITHIUM2_SIG_SIZE) throw new DomainError('VALIDATION', 'Signature has the wrong length.');
+  if (pubkey.length !== DILITHIUM5_PUBKEY_SIZE) throw new DomainError('VALIDATION', `Swap key must be a ${DILITHIUM5_PUBKEY_SIZE}-byte Dilithium5 public key.`);
+  if (sig.length !== DILITHIUM5_SIG_SIZE) throw new DomainError('VALIDATION', 'Signature has the wrong length.');
   try {
     decodeSegwitAddress(input.btqAddress.trim(), config().BTQ_NETWORK);
   } catch (e) {

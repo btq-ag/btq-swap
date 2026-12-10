@@ -1,6 +1,6 @@
 # SOP 11 — Chains
 
-Both chains are local to the box. `btqd` is BTQ v0.5.0 regtest, RPC only on `127.0.0.1:18443`. `anvil` is chain 31337, block time 2 seconds, RPC only on `127.0.0.1:8545`. The public EVM URL is the whitelisted proxy on `/api/rpc/evm`. It does not forward `anvil_*`, `evm_*`, or `eth_sendTransaction`. Do not publish either RPC port.
+Both chains are local to the box. `btqd` is BTQ v0.6.0 regtest, RPC only on `127.0.0.1:18443`. `anvil` is chain 31337, block time 2 seconds, RPC only on `127.0.0.1:8545`. The public EVM URL is the whitelisted proxy on `/api/rpc/evm`. It does not forward `anvil_*`, `evm_*`, or `eth_sendTransaction`. Do not publish either RPC port.
 
 The miner is a backend process, not btqd. It mines one regtest block every `BTQ_TARGET_BLOCK_SEC` (5) and alternates the coinbase between the `platform` wallet and the `faucet` wallet. Coinbase maturity is 100 blocks. If the miner is down, BTQ height stalls, CLTV refunds do not approach, and confirmations do not arrive.
 

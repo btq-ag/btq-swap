@@ -54,7 +54,7 @@ async function main(): Promise<void> {
   });
   log('HTLC address (computed in TS)', htlc.address);
 
-  const walletView = await fund.call<{ address: string; merkle_root: string }>('getnewp2mraddress', [htlcTreeJson(htlc), 'spike-htlc']);
+  const walletView = await fund.call<{ address: string; merkle_root: string }>('getnewp2mraddress', [htlcTreeJson(htlc), 'spike-htlc', true]);
   log('getnewp2mraddress for the same leaves', walletView);
   if (walletView.address !== htlc.address) throw new Error('ADDRESS MISMATCH between TS and btqd');
 

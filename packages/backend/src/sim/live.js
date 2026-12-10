@@ -85,7 +85,7 @@ async function ensurePeople() {
       discordId: `live:${String(i).padStart(4, '0')}`,
       eth: '0x' + hex(i, 20),
       sol: solanaAddress(`live:${String(i).padStart(4, '0')}`),
-      pubkey: hex(80000 + i, 1312),
+      pubkey: hex(80000 + i, 2592),
       btq: 'qcrt1live' + hex(i, 12),
     });
   }

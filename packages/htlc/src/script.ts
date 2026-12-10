@@ -16,8 +16,8 @@ export const OP_CHECKLOCKTIMEVERIFY = 0xb1;
 export const OP_CHECKSIGDILITHIUM = 0xbb;
 
 export const LEAF_VERSION_TAPSCRIPT = 0xc0;
-export const DILITHIUM2_PUBKEY_SIZE = 1312;
-export const DILITHIUM2_SIG_SIZE = 2420;
+export const DILITHIUM5_PUBKEY_SIZE = 2592;
+export const DILITHIUM5_SIG_SIZE = 4627;
 export const SIGHASH_ALL = 0x01;
 export const PREIMAGE_SIZE = 32;
 /** Consensus: CLTV values below this are block heights, at/above are UNIX times. */
@@ -67,17 +67,17 @@ export function sha256Bytes(data: Uint8Array): Uint8Array {
 export interface HtlcLeafParams {
   /** SHA-256 of the 32-byte preimage. */
   secretHash: Uint8Array;
-  /** Dilithium2 (ML-DSA-44) public key allowed to claim with the preimage. */
+  /** Dilithium5 (ML-DSA-87) public key allowed to claim with the preimage. */
   claimPubkey: Uint8Array;
-  /** Dilithium2 (ML-DSA-44) public key allowed to refund after the timelock. */
+  /** Dilithium5 (ML-DSA-87) public key allowed to refund after the timelock. */
   refundPubkey: Uint8Array;
   /** Absolute block height (CLTV) after which the refund leaf becomes spendable. */
   refundLocktime: number;
 }
 
 function assertPubkey(pk: Uint8Array, label: string): void {
-  if (pk.length !== DILITHIUM2_PUBKEY_SIZE) {
-    throw new Error(`${label} must be a ${DILITHIUM2_PUBKEY_SIZE}-byte Dilithium2 public key (got ${pk.length})`);
+  if (pk.length !== DILITHIUM5_PUBKEY_SIZE) {
+    throw new Error(`${label} must be a ${DILITHIUM5_PUBKEY_SIZE}-byte Dilithium5 public key (got ${pk.length})`);
   }
 }
 
@@ -119,8 +119,8 @@ export function buildRefundLeaf(refundLocktime: number, refundPubkey: Uint8Array
 
 /** Parse a claim leaf built by buildClaimLeaf. Returns null if the script does not match the template exactly. */
 export function parseClaimLeaf(script: Uint8Array): { secretHash: Uint8Array; claimPubkey: Uint8Array } | null {
-  // OP_SIZE 0x01 0x20 OP_EQUALVERIFY OP_SHA256 0x20 <32> OP_EQUALVERIFY 0x4d <len16> <1312> OP_CHECKSIGDILITHIUM
-  const expectedLen = 1 + 2 + 2 + 1 + 32 + 1 + 3 + DILITHIUM2_PUBKEY_SIZE + 1;
+  // OP_SIZE 0x01 0x20 OP_EQUALVERIFY OP_SHA256 0x20 <32> OP_EQUALVERIFY 0x4d <len16> <2592> OP_CHECKSIGDILITHIUM
+  const expectedLen = 1 + 2 + 2 + 1 + 32 + 1 + 3 + DILITHIUM5_PUBKEY_SIZE + 1;
   if (script.length !== expectedLen) return null;
   let i = 0;
   if (script[i++] !== OP_SIZE) return null;
@@ -133,7 +133,7 @@ export function parseClaimLeaf(script: Uint8Array): { secretHash: Uint8Array; cl
   if (script[i++] !== OP_PUSHDATA2) return null;
   const len = script[i]! | (script[i + 1]! << 8);
   i += 2;
-  if (len !== DILITHIUM2_PUBKEY_SIZE) return null;
+  if (len !== DILITHIUM5_PUBKEY_SIZE) return null;
   const claimPubkey = script.slice(i, i + len);
   i += len;
   if (script[i++] !== OP_CHECKSIGDILITHIUM || i !== script.length) return null;
